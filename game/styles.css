@@ -1,0 +1,184 @@
+/* Compound Forge: warm forge colours on a dark anvil background. The layout is a
+   centred column that stays readable from desktop width down to ~300 px across. */
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: #171310;
+  color: #f7efe2;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  min-height: 100vh;
+}
+#app { max-width: 760px; margin: 0 auto; padding: 16px 14px 32px; }
+#status {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap;
+}
+h1 { font-size: 2rem; line-height: 1.15; margin: 0 0 8px; }
+h2 { font-size: 1.05rem; margin: 14px 0 6px; }
+p { line-height: 1.5; margin: 8px 0; }
+.muted { color: #c9b8a3; }
+.card {
+  background: #241d18;
+  border: 1px solid #4a382a;
+  border-radius: 14px;
+  padding: 20px 22px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, .45);
+}
+.card.wide { padding: 24px 26px; }
+.game-title {
+  font-size: 2.6rem;
+  letter-spacing: .02em;
+  color: #ffb347;
+  text-align: center;
+  margin-bottom: 2px;
+}
+.tagline { text-align: center; color: #c9b8a3; margin-top: 0; }
+.howto ol { margin: 6px 0; padding-left: 22px; }
+.howto li { margin: 7px 0; line-height: 1.5; }
+.controls-note { color: #c9b8a3; font-size: .92rem; text-align: center; }
+
+/* Heads-up display */
+.hud {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.hud-stat {
+  background: #241d18;
+  border: 1px solid #4a382a;
+  border-radius: 10px;
+  padding: 8px 10px;
+  text-align: center;
+}
+.hud-label { display: block; font-size: .68rem; letter-spacing: .12em; color: #c9b8a3; }
+.hud-value { font-size: 1.25rem; }
+.hud-value.sparks { color: #ffb347; letter-spacing: .1em; }
+
+/* Timer bar */
+.timer {
+  position: relative;
+  height: 26px;
+  background: #241d18;
+  border: 1px solid #4a382a;
+  border-radius: 13px;
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+.timer-fill {
+  height: 100%;
+  background: #ffb347;
+  transition: width .2s linear;
+}
+.timer-fill.low { background: #e5534b; }
+.timer-text {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: .95rem; color: #171310;
+  mix-blend-mode: normal;
+}
+
+/* Goal pips and heat */
+.goal { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+.goal-label { font-weight: 700; }
+.goal-pip { color: #4a382a; font-size: 1.1rem; }
+.goal-pip.done { color: #8be28b; }
+.heat { margin-left: auto; font-weight: 700; color: #ffb347; }
+
+/* Message line */
+.message {
+  background: #241d18;
+  border: 1px solid #4a382a;
+  border-radius: 10px;
+  padding: 10px 12px;
+  min-height: 42px;
+  margin: 0 0 12px;
+}
+.message.good { border-color: #8be28b; }
+
+/* Tiles */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 4), 1fr);
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.tile {
+  font: inherit;
+  font-weight: 800;
+  font-size: 1.05rem;
+  letter-spacing: .03em;
+  color: #2b1d12;
+  background: #f5e9d3;
+  border: 2px solid #d8c49a;
+  border-bottom-width: 4px;
+  border-radius: 12px;
+  padding: 16px 4px;
+  cursor: pointer;
+  min-height: 58px;
+  overflow-wrap: anywhere;
+}
+.tile:hover { background: #ffeecf; }
+.tile:focus-visible { outline: 3px solid #ffb347; outline-offset: 2px; }
+.tile.selected {
+  background: #ffb347;
+  border-color: #e08a1e;
+  transform: translateY(2px);
+}
+.tile.golden {
+  background: #ffd94d;
+  border-color: #c9930a;
+  box-shadow: 0 0 0 2px #ffd94d55, 0 0 18px #ffd94d88;
+}
+.tile.golden.selected { background: #ffbf2e; }
+.tile.hint {
+  background: #7fe3a8;
+  border-color: #3fae6d;
+  animation: hint-pulse 1s ease-in-out infinite alternate;
+}
+@keyframes hint-pulse { from { box-shadow: 0 0 0 0 #7fe3a855; } to { box-shadow: 0 0 16px 4px #7fe3a8aa; } }
+
+/* Buttons and controls */
+.controls { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin: 4px 0 12px; }
+.btn {
+  font: inherit;
+  font-weight: 700;
+  color: #f7efe2;
+  background: #3a2f26;
+  border: 1px solid #4a382a;
+  border-bottom-width: 3px;
+  border-radius: 10px;
+  padding: 10px 18px;
+  cursor: pointer;
+}
+.btn:hover { background: #4a3a2c; }
+.btn:focus-visible { outline: 3px solid #ffb347; outline-offset: 2px; }
+.btn.big {
+  font-size: 1.15rem;
+  background: #ffb347;
+  color: #2b1d12;
+  border-color: #e08a1e;
+  padding: 12px 26px;
+}
+
+/* Forge log */
+.forge-log { background: #241d18; border: 1px solid #4a382a; border-radius: 10px; padding: 4px 14px 12px; }
+.forged-list { font-weight: 700; color: #8be28b; letter-spacing: .02em; }
+
+/* Overlays (pause, level clear, end screens) */
+.overlay {
+  position: fixed; inset: 0;
+  background: rgba(10, 7, 5, .78);
+  display: flex; align-items: center; justify-content: center;
+  padding: 16px;
+  z-index: 10;
+}
+.overlay .card { max-width: 520px; width: 100%; text-align: center; }
+.overlay .card p { text-align: center; }
+
+@media (max-width: 420px) {
+  .game-title { font-size: 2rem; }
+  .tile { font-size: .92rem; padding: 13px 2px; min-height: 50px; }
+  .hud-value { font-size: 1.05rem; }
+  h1 { font-size: 1.6rem; }
+}
