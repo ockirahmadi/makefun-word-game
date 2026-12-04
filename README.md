@@ -14,7 +14,11 @@ Forge asks you to **fuse** words: the board holds word parts (RAIN, BOW, SUN,
 FLOWER, …) and decoys that belong to no word on the board. Tap two tiles — if
 the parts join into one real English compound word (RAIN + BOW = RAINBOW) the
 word is forged, scores points, and two fresh parts slide in. A wrong fuse costs
-a spark.
+a spark. The twist on top of the fuse is the **letter-chain**: forge a word
+starting with the last letter of the word you just forged — RAINBOW, then
+WATERFALL — and the words link into a chain that pays a bonus for every link.
+The chain is scored on screen, so a good player hunts for the next link instead
+of any word.
 
 ## Rules
 
@@ -22,7 +26,10 @@ a spark.
   runs out — 4 words in 120 s, then 5 in 105 s, then 6 in 90 s.
 - **Score:** each forged word pays 10 points per letter, times the heat
   multiplier. Forging words in a row without a miss raises the heat: x1, x2, up
-  to x5. A golden pair (glowing gold) pays double. Clearing a level adds 5
+  to x5. A golden pair (glowing gold) pays double. **Chain bonus:** a word that
+  starts with the last letter of the word just forged links the chain and pays
+  25 points per link in the chain (x2 pays 50, x3 pays 75). A word that does
+  not link starts a fresh chain; a wrong fuse breaks it. Clearing a level adds 5
   points per second left on the clock.
 - **Lose:** the clock hits zero with words still unforged, or all 3 sparks die
   to wrong fuses in one level.

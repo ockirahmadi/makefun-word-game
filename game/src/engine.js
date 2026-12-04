@@ -5,6 +5,7 @@
 // or the sparks run out. Every correct fuse in a row raises the heat multiplier;
 // a wrong fuse costs a spark and cools the forge back to x1.
 import {
+  CHAIN_BONUS_PER_LINK,
   GOLDEN_MULTIPLIER,
   HINT_COST,
   LEVELS,
@@ -48,6 +49,15 @@ export function createGame(seed) {
     heat: 1,
     forged: 0,
     forgedWords: [],
+    // The letter-chain twist: words forged in a row where each word starts with
+    // the last letter of the one before it link a chain (RAINBOW, then WATERFALL).
+    // `chain` is the current chain's length, `chainWords` its words in order, and
+    // `bestChain` the longest chain of this game. A word that does not link starts
+    // a fresh chain of one; a wrong fuse breaks the chain entirely.
+    chain: 0,
+    chainWords: [],
+    bestChain: 0,
+    bestChainWords: [],
     sparks: LEVELS[0].sparks,
     timeLeft: LEVELS[0].seconds,
     timeBonus: 0,
@@ -88,6 +98,10 @@ export function startGame(game) {
   game.combo = 0;
   game.heat = 1;
   game.forgedWords = [];
+  game.chain = 0;
+  game.chainWords = [];
+  game.bestChain = 0;
+  game.bestChainWords = [];
   game.loseReason = null;
   game.lastFuse = null;
   startLevel(game, 0);
@@ -212,6 +226,8 @@ function fusePair(game, first, second) {
   if (!isPair) {
     game.combo = 0;
     game.heat = 1;
+    game.chain = 0;
+    game.chainWords = [];
     game.sparks -= 1;
     game.lastFuse = null;
     game.message = `${first.text} + ${second.text} is not a word — the forge rejects it. A spark dies.`;
@@ -220,17 +236,42 @@ function fusePair(game, first, second) {
   }
   const letters = word.length;
   const golden = game.goldenId === first.compoundId;
+  // The letter-chain: this word links the chain when it starts with the last
+  // letter of the word just forged; otherwise it starts a fresh chain of one.
+  const prevWord = game.forgedWords.length > 0
+    ? game.forgedWords[game.forgedWords.length - 1]
+    : null;
+  const links = prevWord !== null && word[0] === prevWord[prevWord.length - 1];
+  if (links) {
+    game.chain += 1;
+    game.chainWords.push(word);
+  } else {
+    game.chain = 1;
+    game.chainWords = [word];
+  }
+  if (game.chain > game.bestChain) {
+    game.bestChain = game.chain;
+    game.bestChainWords = [...game.chainWords];
+  }
   game.combo += 1;
   game.heat = Math.min(game.combo, MAX_HEAT);
   let points = letters * POINTS_PER_LETTER * game.heat;
   if (golden) points *= GOLDEN_MULTIPLIER;
+  const chainBonus = game.chain >= 2 ? CHAIN_BONUS_PER_LINK * game.chain : 0;
+  points += chainBonus;
   game.score += points;
   game.forged += 1;
   game.forgedWords.push(word);
-  game.lastFuse = { word, points, golden, heat: game.heat };
-  game.message = golden
-    ? `GOLDEN FORGE! ${word} — ${points} points (x${game.heat} heat, doubled)!`
-    : `${word} forged! +${points} points (heat x${game.heat}).`;
+  game.lastFuse = { word, points, golden, heat: game.heat, chain: game.chain, chainBonus };
+  if (links && golden) {
+    game.message = `CHAIN x${game.chain}! GOLDEN ${word} follows ${prevWord} — +${points} points (doubled, chain +${chainBonus}).`;
+  } else if (links) {
+    game.message = `CHAIN x${game.chain}! ${word} follows ${prevWord} — +${points} points (chain bonus +${chainBonus}).`;
+  } else if (golden) {
+    game.message = `GOLDEN FORGE! ${word} — ${points} points (x${game.heat} heat, doubled)!`;
+  } else {
+    game.message = `${word} forged! +${points} points (heat x${game.heat}).`;
+  }
   // The fused tiles leave; two fresh parts slide in from the refill queue.
   const gone = new Set([first.id, second.id]);
   game.tiles = game.tiles.filter((tile) => !gone.has(tile.id));
@@ -251,6 +292,28 @@ export function findValidPair(game) {
       const a = game.tiles[i];
       const b = game.tiles[j];
       if (a.compoundId !== null && a.compoundId === b.compoundId) return [a.id, b.id];
+    }
+  }
+  return null;
+}
+
+/**
+ * The first valid pair whose word links the letter-chain: it starts with the
+ * last letter of the word just forged. Null when no pair on the board links,
+ * or when no word has been forged yet.
+ */
+export function findChainPair(game) {
+  if (game.forgedWords.length === 0) return null;
+  const prev = game.forgedWords[game.forgedWords.length - 1];
+  const need = prev[prev.length - 1];
+  for (let i = 0; i < game.tiles.length; i += 1) {
+    for (let j = i + 1; j < game.tiles.length; j += 1) {
+      const a = game.tiles[i];
+      const b = game.tiles[j];
+      if (a.compoundId !== null && a.compoundId === b.compoundId) {
+        const word = a.compoundId.replace('+', '');
+        if (word[0] === need) return [a.id, b.id];
+      }
     }
   }
   return null;

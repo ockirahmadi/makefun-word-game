@@ -13,6 +13,10 @@ export const REFILL_EXTRA = 2;
 
 /** Points per letter of a forged compound, before the heat multiplier. */
 export const POINTS_PER_LETTER = 10;
+/** Chain bonus: forging a word that starts with the last letter of the word just
+ * forged links a chain; each link pays this many points per link in the chain
+ * (chain x2 pays 50, x3 pays 75, and so on). The twist of the game. */
+export const CHAIN_BONUS_PER_LINK = 25;
 /** The heat multiplier caps here (a 5-fuse streak or better). */
 export const MAX_HEAT = 5;
 /** A golden forge pays double. */

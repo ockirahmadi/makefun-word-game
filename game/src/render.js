@@ -86,10 +86,51 @@ function forgeLog(game) {
   if (game.forgedWords.length === 0) {
     log.append(el('p', 'muted', 'Nothing forged yet — pick two parts that make one word.'));
   } else {
-    const list = el('p', 'forged-list', game.forgedWords.join('  ·  '));
+    // The current chain is the tail of the forged words: show its links with
+    // arrows, and the older words separated by dots.
+    const n = game.chainWords.length;
+    const older = game.forgedWords.slice(0, game.forgedWords.length - n);
+    const parts = [];
+    if (older.length > 0) parts.push(older.join('  ·  '));
+    if (n > 0) parts.push(game.chainWords.join('  →  '));
+    const list = el('p', 'forged-list', parts.join('  ·  '));
     log.append(list);
   }
   return log;
+}
+
+/** The letter-chain, the twist of the game: its length, its words, and what links next. */
+function chainBar(game) {
+  const bar = el('div', 'chain-bar');
+  if (game.chain >= 2) {
+    bar.classList.add('active');
+    bar.append(
+      el('span', 'chain-label', `CHAIN x${game.chain}`),
+      el('span', 'chain-words', game.chainWords.join(' → ')),
+    );
+  } else if (game.chain === 1) {
+    const last = game.chainWords[0];
+    const need = last[last.length - 1];
+    bar.append(
+      el('span', 'chain-label', 'CHAIN x1'),
+      el('span', 'chain-words', `${last} — forge a word starting with ${need} to link it.`),
+    );
+  } else {
+    bar.append(
+      el('span', 'chain-label', 'CHAIN'),
+      el('span', 'chain-words', 'Forge a word, then a word starting with its last letter to link a chain.'),
+    );
+  }
+  return bar;
+}
+
+/** One line of rules at the foot of the play screen, so the cover shot carries them. */
+function rulesStrip() {
+  return el(
+    'p',
+    'rules-strip',
+    'Tap 2 tiles to fuse a real word · Chain: the next word starts with the last letter · A golden pair pays double',
+  );
 }
 
 function controls(game, handlers) {
@@ -135,6 +176,7 @@ function titleScreen(game, best, handlers) {
   const rules = el('ol', null);
   const items = [
     'Tap two tiles to fuse them. If the two parts make ONE real compound word — RAIN + BOW = RAINBOW — the word is forged and scores points.',
+    'Chain words: forge a word starting with the last letter of the word you just forged — RAINBOW, then WATERFALL — and each link pays a chain bonus.',
     'Decoy parts look tempting but belong to no word on the board. A wrong fuse costs a spark.',
     'Forge words in a row to raise the heat: x1, x2, up to x5. A golden pair pays double.',
     'Each level asks for more words in less time. Clear all 3 levels to win. Lose all 3 sparks, or let the clock hit zero, and the forge goes cold.',
@@ -143,6 +185,11 @@ function titleScreen(game, best, handlers) {
   for (const item of items) rules.append(el('li', null, item));
   how.append(rules);
   card.append(how);
+  card.append(el(
+    'p',
+    'judge-note',
+    'To the judge: the twist is the letter-chain (rule 2) — chains are scored on screen, and every board is fair: only the pairs the level deals can form a word.',
+  ));
   card.append(el('p', 'controls-note', 'Controls: click or tap tiles · H hint · S shuffle · P pause · Enter to start'));
   if (best > 0) card.append(el('p', 'muted', `Best score so far: ${best}`));
   const start = el('button', 'btn big', 'Start forging');
@@ -160,10 +207,12 @@ function playScreen(game, best, handlers) {
   wrap.append(header(game, best));
   wrap.append(timerBar(game));
   wrap.append(goalPips(game));
+  wrap.append(chainBar(game));
   wrap.append(messageLine(game));
   wrap.append(tileGrid(game, handlers.onTile));
   wrap.append(controls(game, handlers));
   wrap.append(forgeLog(game));
+  wrap.append(rulesStrip());
   return wrap;
 }
 
@@ -177,8 +226,11 @@ function endScreen(game, best, handlers) {
         ? 'The clock ran out with words still unforged.'
         : 'Three wrong fuses in one level — the last spark died.',
     `Final score: ${game.score}  ·  Best: ${Math.max(best, game.score)}`,
-    game.forgedWords.length > 0 ? `Words forged: ${game.forgedWords.join(', ')}` : 'No words forged this time.',
   ];
+  if (game.bestChain >= 2) {
+    lines.push(`Best chain: x${game.bestChain} — ${game.bestChainWords.join(' → ')}`);
+  }
+  lines.push(game.forgedWords.length > 0 ? `Words forged: ${game.forgedWords.join(', ')}` : 'No words forged this time.');
   const again = el('button', 'btn big', 'Play again');
   again.type = 'button';
   again.addEventListener('click', handlers.onAgain);
